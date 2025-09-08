@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os" // <-- TAMBAHKAN INI
 	"strconv"
 
 	"github.com/gorilla/mux"
@@ -23,9 +24,14 @@ type Kelas struct {
 var db *sql.DB
 
 func main() {
-	// Ganti dengan detail koneksi PostgreSQL Anda
-	// Format: "user=namauser password=password_anda dbname=nama_db sslmode=disable"
-	connStr := "user=postgres password=@Vinceru2 dbname=sekolah_db sslmode=disable"
+	// --- UBAH BAGIAN INI ---
+	// Mengambil connection string dari environment variable "DATABASE_URL"
+	connStr := os.Getenv("DATABASE_URL")
+	if connStr == "" {
+		log.Fatal("DATABASE_URL environment variable is not set")
+	}
+	// --- AKHIR PERUBAHAN ---
+
 	var err error
 	db, err = sql.Open("postgres", connStr)
 	if err != nil {
@@ -51,14 +57,20 @@ func main() {
 
 	// Menggunakan CORS middleware
 	c := cors.New(cors.Options{
-		AllowedOrigins: []string{"http://localhost:3000"}, // Izinkan frontend React
+		AllowedOrigins: []string{"http://localhost:3000"}, // Nanti bisa disesuaikan dengan URL frontend Vercel
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE"},
 		AllowedHeaders: []string{"Content-Type"},
 	})
 	handler := c.Handler(r)
 
-	fmt.Println("Server berjalan di port 8000")
-	log.Fatal(http.ListenAndServe(":8000", handler))
+	// Mengambil port dari environment variable, default ke 8000
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8000"
+	}
+
+	fmt.Println("Server berjalan di port", port)
+	log.Fatal(http.ListenAndServe(":"+port, handler))
 }
 
 // Handler untuk mengambil semua data kelas
