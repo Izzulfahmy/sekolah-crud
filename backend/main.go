@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os" // <-- TAMBAHKAN INI
 	"strconv"
 
 	"github.com/gorilla/mux"
@@ -24,12 +23,9 @@ type Kelas struct {
 var db *sql.DB
 
 func main() {
-	// --- UBAH BAGIAN INI ---
-	// Mengambil connection string dari environment variable "DATABASE_URL"
-	connStr := os.Getenv("DATABASE_URL")
-	if connStr == "" {
-		log.Fatal("DATABASE_URL environment variable is not set")
-	}
+	// --- UBAH BAGIAN INI UNTUK LOKAL ---
+	// Ganti 'your_password' dan 'your_database' sesuai dengan konfigurasi PostgreSQL lokal Anda
+	connStr := "postgres://postgres:@Vinceru2@localhost:5432/sekolah_db?sslmode=disable"
 	// --- AKHIR PERUBAHAN ---
 
 	var err error
@@ -57,19 +53,16 @@ func main() {
 
 	// Menggunakan CORS middleware
 	c := cors.New(cors.Options{
-		AllowedOrigins: []string{"http://localhost:3000"}, // Nanti bisa disesuaikan dengan URL frontend Vercel
+		AllowedOrigins: []string{"http://localhost:3000"}, // Sudah benar untuk lokal
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE"},
 		AllowedHeaders: []string{"Content-Type"},
 	})
 	handler := c.Handler(r)
 
-	// Mengambil port dari environment variable, default ke 8000
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8000"
-	}
+	// Port untuk server lokal
+	port := "8000"
 
-	fmt.Println("Server berjalan di port", port)
+	fmt.Println("Server berjalan di http://localhost:" + port)
 	log.Fatal(http.ListenAndServe(":"+port, handler))
 }
 
